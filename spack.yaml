@@ -25,6 +25,10 @@ spack:
       require: ["@1.29.0", target=x86_64_v3]
     py-trove-classifiers:
       require: ["@2026.6.1.19", target=x86_64_v3]
+    # davix (needed by ROOT) does not build with OpenSSL 4, which made ASN1_STRING
+    # opaque (https://github.com/cern-fts/davix/pull/151).
+    openssl:
+      require: ["@3", target=x86_64_v3]
     # OpenGL from the base image (mesa-libGL-devel, mesa-libGLU-devel), so that
     # mesa and its LLVM dependency are not built from source
     opengl:
