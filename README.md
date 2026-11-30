@@ -40,7 +40,8 @@ c4h-spack-packages the image was built from (set for builds triggered from there
      test passed.
 
 Pull requests build both images but push neither; pull requests from branches of
-this repository do push binaries to the build cache.
+this repository do push binaries to the build cache. The workflows only run in
+the code4hep repository (including for pull requests to it), not in forks.
 
 ### Why the build cache and the resumable fill exist
 

@@ -10,6 +10,9 @@ on:
 
 jobs:
   build:
+    # Only in the upstream repository (including pull requests to it): forks have
+    # neither the packages nor the permissions. The other jobs depend on this one.
+    if: github.repository_owner == 'code4hep'
     # These steps only drive Docker on the host; the image itself is AlmaLinux 9.
     runs-on: ubuntu-latest
     permissions:

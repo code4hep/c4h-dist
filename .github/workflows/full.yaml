@@ -26,6 +26,9 @@ jobs:
   # builds what is missing from the build cache within a time budget, pushes
   # everything it built, and re-dispatches the workflow until the cache is complete.
   fill:
+    # Only in the upstream repository (including pull requests to it): forks have
+    # neither the packages nor the permissions. The other jobs depend on this one.
+    if: github.repository_owner == 'code4hep'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     permissions:
