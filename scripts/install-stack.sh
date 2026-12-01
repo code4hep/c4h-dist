@@ -42,6 +42,9 @@ setup() {
     # clone + checkout works for branches, tags and commits
     git clone -q "$C4H_SPACK_PACKAGES_REPO" /opt/c4h-spack-packages
     git -C /opt/c4h-spack-packages checkout -q "$C4H_SPACK_PACKAGES_REF"
+    # Also registered here, not only in the environment: commands outside the
+    # environment (e.g. buildcache push) need the code4hep packages.
+    $spack repo add --scope site /opt/c4h-spack-packages/spack_repo/code4hep
 
     $spack compiler find --scope site
     $spack mirror add --scope site --unsigned c4h "$C4H_CACHE_URL"
