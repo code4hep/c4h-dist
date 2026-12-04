@@ -58,12 +58,12 @@ done
     . "$(spack -e "$env" location -i stitched)/bin/stitched_env.sh"
 
     prefix=$(spack -e "$env" location -i code4hep)
-    export LD_LIBRARY_PATH=$prefix/lib:$LD_LIBRARY_PATH
+    export LD_LIBRARY_PATH=$prefix/lib64:$LD_LIBRARY_PATH
     export PYTHONPATH=$prefix/python:$PYTHONPATH
 
     if [ -n "$build_tree" ]; then
         build=$(spack -e "$env" location -b code4hep)
-        export LD_LIBRARY_PATH=$build/lib:$LD_LIBRARY_PATH
+        export LD_LIBRARY_PATH=$build/lib64:$LD_LIBRARY_PATH
         export PYTHONPATH=$build/python:$PYTHONPATH
     fi
 } >&2
