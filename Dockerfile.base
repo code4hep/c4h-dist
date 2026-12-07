@@ -36,4 +36,6 @@ RUN dnf -y update && \
     glibc-langpack-en && \
     dnf clean all
 
+ENV LANG=C.UTF-8
+
 LABEL org.opencontainers.image.source="https://github.com/code4hep/c4h-dist"
