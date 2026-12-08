@@ -109,8 +109,11 @@ rebuilt in the area; everything else is reused. `<area>/build` links to the
 CMake build tree.
 
 Inside the area, `c4henv` sets up the environment for the Code4hep installed in
-the area; `--build-tree` additionally puts the build tree first. After editing
-the sources, rebuild incrementally with `spack -e <area> install`.
+the area; `--build-tree` additionally puts the build tree first. It also sets
+`CMSSW_SEARCH_PATH` to the area's Code4hep sources and `CMSSW_BASE` to their
+parent directory, so that `edm::FileInPath` parameters are found from any working
+directory. After editing the sources, rebuild incrementally with
+`spack -e <area> install`.
 
 Nothing is written outside the area and `$HOME`, so this also works when the
 release installation is read-only (e.g. on CVMFS). `$HOME/.spack` must be

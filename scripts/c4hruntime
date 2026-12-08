@@ -61,6 +61,16 @@ done
     export LD_LIBRARY_PATH=$prefix/lib64:$LD_LIBRARY_PATH
     export PYTHONPATH=$prefix/python:$PYTHONPATH
 
+    # In a development area, edm::FileInPath parameters (e.g.
+    # 'Code4hep/G4Application/test/simple-cms.gdml') are found in the area's
+    # Code4hep sources; FileInPath only accepts files whose search path entry
+    # lies below CMSSW_BASE.
+    if [ "$env" != code4hep_env ]; then
+        source_dir=$(readlink -f "$(spack -e "$env" find --format '{variants.dev_path.value}' code4hep)")
+        export CMSSW_SEARCH_PATH=$source_dir
+        export CMSSW_BASE=${source_dir%/*}
+    fi
+
     if [ -n "$build_tree" ]; then
         build=$(spack -e "$env" location -b code4hep)
         export LD_LIBRARY_PATH=$build/lib64:$LD_LIBRARY_PATH
