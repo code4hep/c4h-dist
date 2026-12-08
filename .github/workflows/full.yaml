@@ -173,9 +173,6 @@ jobs:
           echo "Installed in the area: $installed"
           [ "$installed" = code4hep ]
       - name: Tests
-        # Allowed to fail until the Code4hep tests set up their own environment
-        # and no longer write into the source tree.
-        continue-on-error: true
         run: |
           cd "$RUNNER_TEMP/area"
           c4henv
