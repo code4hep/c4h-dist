@@ -147,7 +147,7 @@ jobs:
       volumes: *host-dirs
     defaults:
       run:
-        # login shell, so that /etc/profile.d/c4henv.sh defines c4henv
+        # login shell, so that /etc/profile.d/c4h.sh sets up the c4h commands
         shell: bash -leo pipefail {0}
     steps:
       - name: Free host disk space
@@ -160,12 +160,15 @@ jobs:
       - name: Release environment in tcsh
         shell: tcsh -ef {0}
         run: |
-          source /etc/profile.d/c4henv.csh
+          source /etc/profile.d/c4h.csh
           c4henv
           cmsRun --help
           python3 -c "import FWCore.ParameterSet.Config"
       - name: Development area
-        run: c4hinit "$RUNNER_TEMP/area" --ref main
+        run: |
+          c4hinit "$RUNNER_TEMP/area"
+          cd "$RUNNER_TEMP/area"
+          c4hbuild -j4
       - name: Only Code4hep is installed in the area
         run: |
           installed=$("$SPACK_ROOT/bin/spack" -e "$RUNNER_TEMP/area" find --format '{name} {prefix}' |
@@ -175,8 +178,7 @@ jobs:
       - name: Tests
         run: |
           cd "$RUNNER_TEMP/area"
-          c4henv
-          ctest --test-dir "$(readlink -f build)" --output-on-failure
+          c4htest
 
   publish:
     needs: [image, smoke-test]

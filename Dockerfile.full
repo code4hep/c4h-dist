@@ -16,8 +16,10 @@ RUN /opt/c4h-dist/scripts/install-stack.sh setup build && \
     /opt/spack/bin/spack clean -a && \
     /opt/c4h-dist/scripts/install-stack.sh check
 
-RUN install -m 755 /opt/c4h-dist/scripts/c4hinit /opt/c4h-dist/scripts/c4hruntime /usr/local/bin/ && \
-    install -m 644 /opt/c4h-dist/scripts/c4henv.sh /opt/c4h-dist/scripts/c4henv.csh /etc/profile.d/
+# Login shells set up the c4h commands from the installed c4h-common.
+RUN common=$(/opt/spack/bin/spack -e code4hep_env location -i c4h-common) && \
+    echo "[ -z \"\$BASH_VERSION\" ] || . $common/c4hset.sh" > /etc/profile.d/c4h.sh && \
+    echo "source $common/c4hset.csh $common" > /etc/profile.d/c4h.csh
 
 ENV SPACK_ROOT=/opt/spack
 

@@ -80,47 +80,24 @@ c4henv            # sets up the run-time environment of code4hep_env
 cmsRun --help
 ```
 
-`c4henv` works in bash and tcsh; it is defined in `/etc/profile.d/c4henv.sh` and
-`/etc/profile.d/c4henv.csh`. Both evaluate the output of `c4hruntime --sh|--csh`
-(as `cmsenv` does with `scram runtime`), which loads the installed Code4hep and
-its dependencies with `spack load`, sources Stitched's `stitched_env.sh`, and
-prints the resulting environment changes in the shell's syntax, so the setup
-logic exists only once. Activating `code4hep_env` alone does not set up the
+The image contains the commands from
+[c4h-common](https://github.com/code4hep/c4h-common) (`c4hinit`, `c4henv`,
+`c4hbuild`, `c4htest`), installed as a Spack package of the environment. Login
+shells (bash and tcsh) set them up through `/etc/profile.d/c4h.sh` and
+`/etc/profile.d/c4h.csh`. Activating `code4hep_env` alone does not set up the
 run-time environment.
 
 ## Developing Code4hep
 
-`c4hinit` and `c4henv` are analogous to `cmsrel` and `cmsenv`:
-
 ```bash
-c4hinit <area> [--source <path> | [--ref <git-ref>] [--repo <url>]] [-j N]
-cd <area>
-c4henv [--build-tree]
+c4hinit myarea --fork myuser
+cd myarea
+c4henv
+c4hbuild
+c4htest
 ```
 
-`c4hinit` creates the development area `<area>` as a Spack environment with the
-same configuration and lock file as `code4hep_env`. It either uses existing
-Code4hep sources (`--source`), or clones `--repo` (default: the Code4hep
-repository) at `--ref` (default: `main`); the two modes cannot be combined. It
-registers the sources with `spack develop` under the release's Code4hep version,
-and installs it.
-The release installation is used as a Spack upstream, so only Code4hep is
-rebuilt in the area; everything else is reused. `<area>/build` links to the
-CMake build tree.
-
-Inside the area, `c4henv` sets up the environment for the Code4hep installed in
-the area; `--build-tree` additionally puts the build tree first. It also sets
-`CMSSW_SEARCH_PATH` to the area's Code4hep sources and `CMSSW_BASE` to their
-parent directory, so that `edm::FileInPath` parameters are found from any working
-directory. After editing the sources, rebuild incrementally with
-`spack -e <area> install`.
-
-Nothing is written outside the area and `$HOME`, so this also works when the
-release installation is read-only (e.g. on CVMFS). `$HOME/.spack` must be
-writable (Spack's caches). Spack also writes to its bootstrap store, which the
-image keeps in `/opt/spack-bootstrap`; with a read-only release, move it to a
-writable location once (clingo is then downloaded again):
-
-```bash
-spack bootstrap root --scope user '~/.spack/bootstrap'
-```
+See the [c4h-common README](https://github.com/code4hep/c4h-common#readme) for
+the commands and their options. As they are independent of the image version, a
+local clone of c4h-common can also be used, to get changes before they reach a
+new image.
