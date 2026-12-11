@@ -9,6 +9,13 @@ spack:
   - c4h-common
   concretizer:
     unify: true
+    # Reusing installed or cached binaries takes precedence over newer versions,
+    # so a version added to c4h-spack-packages would not be used while an older
+    # one is in the build cache. These packages are therefore always concretized
+    # anew, at their newest versions; their binaries still come from the build
+    # cache once it has them.
+    reuse:
+      exclude: [code4hep, c4h-common, stitched]
 
   # HEP-specific versions are pinned in c4h-spack-packages; only the compiler
   # and Python basics are pinned here.
