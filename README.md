@@ -67,7 +67,10 @@ and therefore the cache hits, are identical.
 - **Versions:** HEP-specific versions are pinned in c4h-spack-packages; only the
   compiler and Python basics are pinned in `spack.yaml` here. The image contains
   the newest date version of Code4hep defined in c4h-spack-packages, so a Code4hep
-  release is made by adding its version there. Spack itself (`v1.0.0`) and
+  release is made by adding its version there. Spack's concretizer prefers
+  reusing cached binaries over newer versions, so `code4hep`, `c4h-common` and
+  `stitched` are excluded from reuse in `spack.yaml`; packages that should
+  likewise always be at their newest version need to be added there. Spack itself (`v1.0.0`) and
   Spack's builtin package repository (a fixed commit) are pinned in
   `scripts/install-stack.sh`.
 - **Configuration scope:** compilers, mirrors, repositories and the bootstrap
