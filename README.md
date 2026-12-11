@@ -21,7 +21,9 @@ c4h-spack-packages the image was built from (set for builds triggered from there
 - **Base image** (`.github/workflows/base.yaml`): builds `c4h-base` when
   `Dockerfile.base` changes on `main` (or when started manually) and pushes it.
   Afterwards it starts the full-image workflow, because the system packages are
-  externals of the Spack installation.
+  externals of the Spack installation. A push that changes both images is
+  therefore built once, by that run; the full-image run started by the push
+  itself skips its build, since it would use the old base image.
 - **Full image** (`.github/workflows/full.yaml`): runs
   - when c4h-spack-packages is pushed to `main` (dispatched from there with the
     pushed commit as `packages_ref`),

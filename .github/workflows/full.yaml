@@ -22,13 +22,38 @@ permissions:
   contents: read
 
 jobs:
+  # Decides whether this run builds anything. It only runs in the upstream
+  # repository (including pull requests to it): forks have neither the packages
+  # nor the permissions. A push that also changes the base image is skipped:
+  # base.yaml dispatches this workflow after pushing the new base image, and a run
+  # started by the push itself would build on the old one.
+  gate:
+    if: github.repository_owner == 'code4hep'
+    runs-on: ubuntu-latest
+    container: almalinux:9
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          COMPARE: ${{ github.event.before }}...${{ github.sha }}
+        run: |
+          run=true
+          if [ "$GITHUB_EVENT_NAME" = push ] &&
+              curl -fsSL -H "Authorization: Bearer ${{ github.token }}" \
+                "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/compare/$COMPARE" |
+              grep -qE '"filename": *"(Dockerfile\.base|\.github/workflows/base\.yaml)"'; then
+            echo "The base image changed; the full image is built by the run that base.yaml dispatches."
+            run=false
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   # Building the whole stack takes longer than the 6 h job limit, so this job
   # builds what is missing from the build cache within a time budget, pushes
   # everything it built, and re-dispatches the workflow until the cache is complete.
   fill:
-    # Only in the upstream repository (including pull requests to it): forks have
-    # neither the packages nor the permissions. The other jobs depend on this one.
-    if: github.repository_owner == 'code4hep'
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     permissions:
